@@ -1,7 +1,9 @@
-/* SPDX-License-Identifier: GPL-3.0-or-later */
-/* Copyright © 2026 Inkdex */
+// SPDX-FileCopyrightText: 2026 The Inkdex maintainers
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { Form, type SettingsFormProviding } from "@paperback/types";
+import type { Form } from "@paperback/types";
+import { type SettingsFormProviding } from "@paperback/types";
 
 import { SettingsForm } from "./form";
 

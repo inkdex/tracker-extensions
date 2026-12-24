@@ -1,5 +1,6 @@
-/* SPDX-License-Identifier: GPL-3.0-or-later */
-/* Copyright © 2026 Inkdex */
+// SPDX-FileCopyrightText: 2026 The Inkdex maintainers
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
 
 import {
   type AdvancedSearchForm,
@@ -27,9 +28,7 @@ export class SearchResultsImplementation
     return new AniListAdvancedSearchForm(query);
   }
 
-  async getSortingOptions(query: SearchQuery<SearchMetadata>): Promise<SortingOption[]> {
-    void query;
-
+  async getSortingOptions(_query: SearchQuery<SearchMetadata>): Promise<SortingOption[]> {
     const sortingOptions: SortingOption[] = [];
     for (const key of Object.keys(MediaSort) as (keyof typeof MediaSort)[]) {
       const sortingOption = MediaSort[key];
@@ -133,15 +132,16 @@ export class SearchResultsImplementation
         switch (startYears.length) {
           case 1:
             variables.startDateGreater =
-              Number((startYears[0] - 1).toString().padStart(4, "0")) * 10000;
+              Number((startYears[0]! - 1).toString().padStart(4, "0")) * 10000;
             variables.startDateLesser =
-              Number((startYears[0] + 1).toString().padStart(4, "0")) * 10000;
+              Number((startYears[0]! + 1).toString().padStart(4, "0")) * 10000;
             break;
           case 2:
-            if (startYears[0] <= startYears[1]) {
+            if (startYears[0]! <= startYears[1]!) {
               variables.startDateGreater =
-                Number(startYears[0].toString().padStart(4, "0")) * 10000;
-              variables.startDateLesser = Number(startYears[1].toString().padStart(4, "0")) * 10000;
+                Number(startYears[0]!.toString().padStart(4, "0")) * 10000;
+              variables.startDateLesser =
+                Number(startYears[1]!.toString().padStart(4, "0")) * 10000;
             }
             break;
         }
@@ -159,11 +159,11 @@ export class SearchResultsImplementation
       ) {
         switch (chapterCounts.length) {
           case 1:
-            variables.chaptersGreater = chapterCounts[0] - 1;
-            variables.chaptersLesser = chapterCounts[0] + 1;
+            variables.chaptersGreater = chapterCounts[0]! - 1;
+            variables.chaptersLesser = chapterCounts[0]! + 1;
             break;
           case 2:
-            if (chapterCounts[0] <= chapterCounts[1]) {
+            if (chapterCounts[0]! <= chapterCounts[1]!) {
               variables.chaptersGreater = chapterCounts[0];
               variables.chaptersLesser = chapterCounts[1];
             }
@@ -183,11 +183,11 @@ export class SearchResultsImplementation
       ) {
         switch (volumeCounts.length) {
           case 1:
-            variables.volumesGreater = volumeCounts[0] - 1;
-            variables.volumesLesser = volumeCounts[0] + 1;
+            variables.volumesGreater = volumeCounts[0]! - 1;
+            variables.volumesLesser = volumeCounts[0]! + 1;
             break;
           case 2:
-            if (volumeCounts[0] <= volumeCounts[1]) {
+            if (volumeCounts[0]! <= volumeCounts[1]!) {
               variables.volumesGreater = volumeCounts[0];
               variables.volumesLesser = volumeCounts[1];
             }

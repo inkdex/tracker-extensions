@@ -1,10 +1,11 @@
-/* SPDX-License-Identifier: GPL-3.0-or-later */
-/* Copyright © 2026 Inkdex */
+// SPDX-FileCopyrightText: 2026 The Inkdex maintainers
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
 
+import type { Form } from "@paperback/types";
 import {
   type Chapter,
   type ChapterReadActionQueueProcessingResult,
-  Form,
   type MangaProgress,
   type MangaProgressProviding,
   type SourceManga,
@@ -12,7 +13,7 @@ import {
 } from "@paperback/types";
 
 import { makeRequest } from "../../Services/Requests";
-import { MU } from "../Shared/models/main";
+import type { MU } from "../Shared/models/main";
 import { session } from "../Shared/parser/main";
 import { MangaProgressForm } from "./form";
 
@@ -82,7 +83,7 @@ export class MangaProgressImplementation implements MangaProgressProviding {
           if (acc[action.sourceManga.mangaId] == null) {
             acc[action.sourceManga.mangaId] = [];
           }
-          acc[action.sourceManga.mangaId].push(action);
+          acc[action.sourceManga.mangaId]!.push(action);
           return acc;
         },
         {},

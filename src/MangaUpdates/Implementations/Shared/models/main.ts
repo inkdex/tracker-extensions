@@ -1,5 +1,6 @@
-/* SPDX-License-Identifier: GPL-3.0-or-later */
-/* Copyright © 2026 Inkdex */
+// SPDX-FileCopyrightText: 2026 The Inkdex maintainers
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
 
 /**
  * MangaUpdates API types are auto-generated from the MangaUpdates OpenAPI
@@ -26,7 +27,7 @@
  * npx prettier --write './src/MangaUpdates/Implementations/Shared/models/api.ts'
  * ```
  */
-import * as MU from "./api";
+import type * as MU from "./api";
 
 type Stringable = string | number | boolean;
 

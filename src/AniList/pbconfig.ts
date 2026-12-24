@@ -1,12 +1,13 @@
-/* SPDX-License-Identifier: GPL-3.0-or-later */
-/* Copyright © 2026 Inkdex */
+// SPDX-FileCopyrightText: 2026 The Inkdex maintainers
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { ContentRating, type ExtensionInfo, SourceIntents } from "@paperback/types";
 
 export default {
   name: "AniList",
   description: "Extension that integrates with anilist.co for tracking and collection management.",
-  version: "1.0.0-alpha.19",
+  version: "1.0.0-alpha.20",
   icon: "icon.png",
   language: "en",
   contentRating: ContentRating.EVERYONE,

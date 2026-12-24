@@ -1,16 +1,19 @@
+// SPDX-FileCopyrightText: 2026 The Inkdex maintainers
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
 import {
   type ManagedCollection,
-  type ManagedCollectionChangeset,
+  type ManagedCollectionChange,
+  type ManagedCollectionChangeFailure,
+  type ManagedCollectionItems,
   type ManagedCollectionProviding,
-  type SourceManga,
 } from "@paperback/types";
 
 import {
-  managedCustomCollectionQuery,
-  managedStatusCollectionQuery,
+  managedCollectionQuery,
   type ManagedCollectionMedia,
-  type ManagedCustomCollectionQueryVariables,
-  type ManagedStatusCollectionQueryVariables,
+  type ManagedCollectionQueryVariables,
 } from "../../GraphQL/ManagedCollection";
 import { viewerQuery, type Viewer } from "../../GraphQL/Viewer";
 import makeRequest from "../../Services/Requests";
@@ -20,7 +23,7 @@ export class ManagedCollectionImplementation implements ManagedCollectionProvidi
   // The MediaListCollection query does not show lists without entries. Using the
   // sectionOrder setting which does show all lists but this has no easy way to
   // get the status type of a list.
-  async getManagedLibraryCollections(): Promise<ManagedCollection[]> {
+  async getManagedCollections(): Promise<ManagedCollection[]> {
     const viewer = await makeRequest<Viewer>(viewerQuery, true);
 
     let statuses = {
@@ -28,14 +31,20 @@ export class ManagedCollectionImplementation implements ManagedCollectionProvidi
       Planning: { status: "PLANNING", matched: false },
       Completed: { status: "COMPLETED", matched: false },
       "Completed Manga": { status: "COMPLETED", matched: false },
-      "Completed One Shot": { status: "COMPLETED", matched: false },
+      "Completed One-Shot": { status: "COMPLETED", matched: false },
       "Completed Novel": { status: "COMPLETED", matched: false },
       Dropped: { status: "DROPPED", matched: false },
       Paused: { status: "PAUSED", matched: false },
       Rereading: { status: "REPEATING", matched: false },
     };
 
-    return viewer.Viewer.mediaListOptions.mangaList.sectionOrder.map((list) => {
+    // The sectionOrder setting does not always include every custom list.
+    const { sectionOrder, customLists } = viewer.Viewer.mediaListOptions.mangaList;
+
+    return [...new Set([...sectionOrder, ...customLists])].map((name) => {
+      // The sectionOrder setting of some accounts still has the old name of this list.
+      const list = name === "Completed One Shot" ? "Completed One-Shot" : name;
+
       let isCustomList;
       let statusType;
 
@@ -53,48 +62,55 @@ export class ManagedCollectionImplementation implements ManagedCollectionProvidi
       return {
         id: `${viewer.Viewer.id.toString()}-${isCustomList}-${statusType}-${list.toLowerCase().replaceAll(" ", "-")}`,
         title: list,
+        exclusiveGroup: isCustomList === "false" ? "status" : undefined,
       };
     });
   }
 
-  async commitManagedCollectionChanges(_changeset: ManagedCollectionChangeset): Promise<void> {
+  async applyManagedCollectionChanges(
+    _changes: ManagedCollectionChange[],
+  ): Promise<ManagedCollectionChangeFailure[]> {
     throw new Error(
       "Pushing changes to AniList via collection management is not supported at this moment, use progress tracking instead.",
     );
   }
 
-  async getSourceMangaInManagedCollection(
-    managedCollection: ManagedCollection,
-  ): Promise<SourceManga[]> {
-    const results: SourceManga[] = [];
+  async getManagedCollectionItems(
+    managedCollections: ManagedCollection[],
+  ): Promise<ManagedCollectionItems[]> {
+    if (managedCollections.length === 0) return [];
 
-    const [userId, isCustomListString, status] = managedCollection.id.split("-", 4);
-    const isCustomList = isCustomListString === "true";
+    const results: ManagedCollectionItems[] = managedCollections.map((managedCollection) => ({
+      collectionId: managedCollection.id,
+      items: [],
+    }));
 
-    const query = isCustomList ? managedCustomCollectionQuery : managedStatusCollectionQuery;
-
-    const variables: ManagedCustomCollectionQueryVariables | ManagedStatusCollectionQueryVariables =
-      isCustomList ? { userId: +userId, chunk: 1 } : { userId: +userId, chunk: 1, status };
+    const [userId] = managedCollections[0]!.id.split("-", 1);
+    const variables: ManagedCollectionQueryVariables = { userId: +userId!, chunk: 1 };
 
     while (true) {
-      const result = await makeRequest<
-        ManagedCollectionMedia,
-        ManagedCustomCollectionQueryVariables | ManagedStatusCollectionQueryVariables
-      >(query, true, variables);
+      const result = await makeRequest<ManagedCollectionMedia, ManagedCollectionQueryVariables>(
+        managedCollectionQuery,
+        true,
+        variables,
+      );
 
       const { lists, hasNextChunk } = result.MediaListCollection;
 
-      const matchingList = lists.find((list) => list.name === managedCollection.title);
-      if (matchingList) {
-        results.push(...matchingList.entries.map((entry) => parseTitleDetails(entry.media)));
+      for (const [index, managedCollection] of managedCollections.entries()) {
+        const isCustomList = managedCollection.id.split("-", 2)[1] === "true";
+
+        const matchingList = lists.find(
+          (list) => list.name === managedCollection.title && list.isCustomList === isCustomList,
+        );
+        if (matchingList) {
+          results[index]!.items.push(
+            ...matchingList.entries.map((entry) => parseTitleDetails(entry.media)),
+          );
+        }
       }
 
-      const isLastChunkWithTarget =
-        lists.some(
-          (list) => list.name === managedCollection.title && list.isCustomList === isCustomList,
-        ) && lists.at(-1)!.name !== managedCollection.title;
-
-      if (!hasNextChunk || isLastChunkWithTarget) break;
+      if (!hasNextChunk) break;
 
       variables.chunk += 1;
     }
