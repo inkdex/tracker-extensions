@@ -1,5 +1,6 @@
-/* SPDX-License-Identifier: GPL-3.0-or-later */
-/* Copyright © 2026 Inkdex */
+// SPDX-FileCopyrightText: 2026 The Inkdex maintainers
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
 
 import {
   type DiscoverSection,
@@ -13,7 +14,7 @@ import {
 } from "@paperback/types";
 
 import { makeRequest } from "../../Services/Requests";
-import { MU } from "../Shared/models/main";
+import type { MU } from "../Shared/models/main";
 import { manga } from "../Shared/parser/main";
 
 interface MangaUpdatesDiscoverSectionItem

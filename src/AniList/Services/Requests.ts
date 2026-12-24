@@ -1,5 +1,6 @@
-/* SPDX-License-Identifier: GPL-3.0-or-later */
-/* Copyright © 2026 Inkdex */
+// SPDX-FileCopyrightText: 2026 The Inkdex maintainers
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { type Request, type Response } from "../GraphQL/General";
 import { type JwtPayload } from "../GraphQL/Viewer";
@@ -87,7 +88,7 @@ export default async function makeRequest<ResponseType, QueryVariablesType = nev
         errorMessages += "\n";
       }
 
-      errorMessages += `AniList returned an error: [${response.errors[i].status}] ${response.errors[i].message}`;
+      errorMessages += `AniList returned an error: [${response.errors[i]!.status}] ${response.errors[i]!.message}`;
     }
 
     throw new Error(errorMessages);

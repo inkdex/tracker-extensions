@@ -1,5 +1,6 @@
-/* SPDX-License-Identifier: GPL-3.0-or-later */
-/* Copyright © 2026 Inkdex */
+// SPDX-FileCopyrightText: 2026 The Inkdex maintainers
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { ContentRating, type ExtensionInfo, SourceIntents } from "@paperback/types";
 
@@ -7,7 +8,7 @@ export default {
   name: "MangaUpdates",
   description:
     "Extension that integrates with mangaupdates.com for tracking and collection management.",
-  version: "1.0.0-alpha.9",
+  version: "1.0.0-alpha.10",
   icon: "icon.png",
   language: "en",
   contentRating: ContentRating.EVERYONE,

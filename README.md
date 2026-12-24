@@ -1,3 +1,9 @@
+<!--
+SPDX-FileCopyrightText: 2026 The Inkdex maintainers
+
+SPDX-License-Identifier: CC-BY-SA-4.0
+-->
+
 # Tracker Extensions
 
 Paperback extensions for integrating with progress tracking services.

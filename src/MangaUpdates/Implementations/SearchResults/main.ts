@@ -1,5 +1,6 @@
-/* SPDX-License-Identifier: GPL-3.0-or-later */
-/* Copyright © 2026 Inkdex */
+// SPDX-FileCopyrightText: 2026 The Inkdex maintainers
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
 
 import {
   type AdvancedSearchForm,
@@ -12,7 +13,7 @@ import {
 
 import { makeRequest } from "../../Services/Requests";
 import { MangaImplementation } from "../Manga/main";
-import { MU } from "../Shared/models/main";
+import type { MU } from "../Shared/models/main";
 import { MangaUpdatesAdvancedSearchForm, type SearchMetadata } from "./form";
 import * as search from "./parser";
 
@@ -24,8 +25,7 @@ export class SearchResultsImplementation
     return new MangaUpdatesAdvancedSearchForm(query);
   }
 
-  async getSortingOptions(query: SearchQuery<SearchMetadata>): Promise<SortingOption[]> {
-    void query;
+  async getSortingOptions(_query: SearchQuery<SearchMetadata>): Promise<SortingOption[]> {
     return [
       { id: search.SearchOrderBy.none, label: "Default" },
       { id: search.SearchOrderBy.year, label: "Year" },

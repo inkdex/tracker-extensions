@@ -1,65 +1,10 @@
+// SPDX-FileCopyrightText: 2026 The Inkdex maintainers
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
 import type { TitleViewMedia } from "./TitleView";
 
-export const managedStatusCollectionQuery = `
-query MediaListCollection(
-  $userId: Int
-  $chunk: Int
-  $status: MediaListStatus
-) {
-  MediaListCollection(
-    userId: $userId
-    type: MANGA
-    chunk: $chunk
-    perChunk: 500
-    status: $status
-  ) {
-    lists {
-      name
-      isCustomList
-      entries {
-        media {
-          averageScore
-          bannerImage
-          coverImage {
-            extraLarge
-            large
-            medium
-          }
-          description
-          format
-          genres
-          id
-          isAdult
-          staff {
-            edges {
-              node {
-                name {
-                  full
-                }
-              }
-              role
-            }
-          }
-          status
-          tags {
-            id
-            name
-          }
-          title {
-            english
-            native
-            romaji
-          }
-          synonyms
-        }
-      }
-    }
-    hasNextChunk
-  }
-}
-`;
-
-export const managedCustomCollectionQuery = `
+export const managedCollectionQuery = `
 query MediaListCollection(
   $userId: Int
   $chunk: Int
@@ -116,13 +61,7 @@ query MediaListCollection(
 }
 `;
 
-export type ManagedStatusCollectionQueryVariables = {
-  userId: number;
-  chunk: number;
-  status: string;
-};
-
-export type ManagedCustomCollectionQueryVariables = {
+export type ManagedCollectionQueryVariables = {
   userId: number;
   chunk: number;
 };
