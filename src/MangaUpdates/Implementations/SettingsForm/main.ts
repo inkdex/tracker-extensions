@@ -2,8 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import type { Form } from "@paperback/types";
-import { type SettingsFormProviding } from "@paperback/types";
+import { type Form, type SettingsFormProviding } from "@paperback/types";
 
 import { SettingsForm } from "./form";
 
